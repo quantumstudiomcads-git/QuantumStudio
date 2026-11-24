@@ -76,17 +76,11 @@ const config: Config = {
         src: 'img/brand/quantum-studio-v0.1.svg',
       },
       items: [
+        {to: '/', label: 'Home', position: 'left', exact: true},
         {to: '/capabilities', label: 'Capabilities', position: 'left'},
         {to: '/applications', label: 'Applications', position: 'left'},
         {to: '/documentation', label: 'Documentation', position: 'left'},
-        {to: '/technical-preview', label: 'Technical Preview', position: 'left'},
-        {to: '/contact', label: 'Research Collaboration', position: 'left'},
-        {
-          to: '/beta-access',
-          label: 'Request Beta Access',
-          position: 'right',
-          className: 'navbar__beta-action',
-        },
+        {to: '/beta-access', label: 'Beta Access', position: 'left'},
       ],
     },
 
@@ -98,7 +92,7 @@ const config: Config = {
           items: [
             {label: 'Capabilities', to: '/capabilities'},
             {label: 'Applications', to: '/applications'},
-            {label: 'Technical Preview', to: '/technical-preview'},
+            {label: 'Beta Access', to: '/beta-access'},
           ],
         },
         {
@@ -114,7 +108,13 @@ const config: Config = {
           items: [
             {label: 'Privacy', to: '/privacy'},
             {label: 'Beta Terms', to: '/beta-terms'},
-            {label: 'Research Collaboration', to: '/contact'},
+          ],
+        },
+        {
+          title: 'Contact',
+          items: [
+            {label: 'quantumstudiomcads@gmail.com', href: 'mailto:quantumstudiomcads@gmail.com'},
+            {label: '+91 9727571633', href: 'tel:+919727571633'},
           ],
         },
       ],

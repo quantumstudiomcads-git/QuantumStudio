@@ -126,3 +126,72 @@ a { text-underline-offset: .16em; }
 }
 
 @import './professor-mvp.css';
+
+.qs-home-intro { background: var(--qs-surface); }
+
+.qs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.qs-card {
+  padding: 1.15rem;
+  border: 1px solid var(--qs-border);
+  border-radius: var(--ifm-global-radius);
+  background: #fff;
+}
+
+.qs-card h3 { margin-top: 0; }
+.qs-card p { margin-bottom: 0; }
+.qs-workflow { list-style: none; padding: 0; }
+.qs-workflow > li { margin: 0; }
+
+.qs-calculation-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: .75rem;
+}
+
+.qs-calculation-group {
+  min-width: 0;
+  border: 1px solid var(--qs-border);
+  border-radius: var(--ifm-global-radius);
+}
+
+.qs-calculation-group summary {
+  padding: .85rem 1rem;
+  color: var(--qs-text);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.qs-calculation-group summary:hover,
+.qs-calculation-group[open] summary { background: var(--qs-surface); }
+.qs-calculation-group summary::marker { color: var(--qs-accent); }
+.qs-calculation-group summary span { color: var(--qs-text-muted); font-weight: 500; }
+.qs-calculation-group ul { padding: 0 1rem; margin: 0; list-style: none; }
+.qs-calculation-group li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .75rem;
+  justify-content: space-between;
+  max-width: none;
+  margin: 0;
+  padding: .6rem 0;
+  border-top: 1px solid var(--qs-border);
+}
+
+.qs-calculation-group .qs-status { white-space: normal; }
+.footer__link-item { overflow-wrap: anywhere; }
+
+@media (min-width: 997px) {
+  .navbar__auth-controls .navbar__auth-beta-action { display: none; }
+}
+
+@media (max-width: 420px) {
+  .navbar__auth-beta-action { display: none; }
+  .navbar__auth-placeholder { width: 4.5rem; }
+}

@@ -573,11 +573,18 @@ while True: time.sleep(.02)
     def test_missing_ownership_token_fails_without_opening_or_signalling_a_process(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); task_id = "missing-token"
-            record = {"schema_version": 1, "task_id": task_id, "state": "RUNNING", "pid": os.getpid() + 10_000_000,
+            # Missing POSIX IDs trigger the earlier indeterminate-identity guard.
+            # Supply valid process IDs so this test isolates missing ownership.
+            pid = os.getpid() + 10_000
+            record = {"schema_version": 1, "task_id": task_id, "state": "RUNNING", "pid": pid, "pgid": pid,
                       "ownership_token": "", "boundary_type": "windows_job_object+process_group",
                       "job_name": "Local\\QSRuntime-" + "0" * 32, "process_creation_time": "1"}
             (root / f"{task_id}.json").write_text(json.dumps(record), encoding="utf-8")
-            result = cancel_task(task_id, task_control_root=str(root))
+            with patch("runtime_agent.windows_job.WindowsJob") as open_job, \
+                 patch("runtime_agent.agent._signal_group") as signal_group:
+                result = cancel_task(task_id, task_control_root=str(root))
+            open_job.assert_not_called()
+            signal_group.assert_not_called()
             self.assertEqual(result["status"], "FAILED")
             self.assertIn("ownership", result["diagnostic"].lower())
             self.assertEqual(json.loads((root / f"{task_id}.json").read_text(encoding="utf-8")), record)

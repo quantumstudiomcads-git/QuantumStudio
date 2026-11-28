@@ -117,7 +117,7 @@ export default function BetaAccessForm(
       {verificationMessage && <span className="qs-error" role="alert">{verificationMessage}</span>}
       {errors.turnstileToken && <span className="qs-error" role="alert">{errors.turnstileToken}</span>}
     </div>
-    <p className="qs-form__full qs-form__hint">Approval is manual. A successful application does not issue a licence; any approved beta licence is temporary.</p>
+    <p className="qs-form__full qs-form__hint">Beta access is reviewed manually. After approval, eligible devices can receive a temporary licence automatically once authorized in Quantum Studio.</p>
     {notice && <div className={`qs-form__full qs-notice qs-notice--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</div>}
     <div className="qs-form__full"><button className="qs-button qs-button--primary" type="submit" disabled={submitting || unavailable}>{submitting ? 'Submitting application…' : 'Submit beta application'}</button></div>
   </form>;

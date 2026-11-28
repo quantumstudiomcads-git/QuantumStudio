@@ -283,8 +283,8 @@ def test_activation_upsert_and_metadata_sql_on_real_sqlite():
         register("a" * 32 + "b" * 32)  # Rebinding is not allowed even for a colliding short ID.
         assert db.execute("SELECT COUNT(*) FROM beta_activations").fetchone()[0] == 1
         assert db.execute("SELECT device_public_key_hash,status FROM beta_activations").fetchone() == ("a" * 64, "AUTHORIZED")
-        endpoint = Path("website/functions/api/operator/activations/[activationId]/licence.js").read_text()
-        update = re.search(r"prepare\(`(UPDATE beta_activations.*?)`\)\.bind", endpoint, re.S).group(1)
+        metadata = Path("website/functions/_lib/licence-metadata.js").read_text(encoding="utf-8")
+        update = re.search(r"prepare\(`(UPDATE beta_activations.*?)`\)\.bind", metadata, re.S).group(1)
         values = ("lic_12345678-1234-4123-8123-123456789abc", "ISSUED", stamp, "2027-01-17T12:00:00.000Z", None,
                   "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", installation)
         assert db.execute(update, values).rowcount == 1

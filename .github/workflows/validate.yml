@@ -45,8 +45,13 @@ jobs:
       - run: python scripts/build_windows.py --profile staging --channel beta --dry-run
 
       - run: python scripts/build_linux_appimage.py --dry-run
-  windows-installer-tests:
+
+  windows-platform-tests:
     runs-on: windows-2025
+
+    env:
+      QT_QPA_PLATFORM: offscreen
+
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +59,7 @@ jobs:
         with:
           python-version: '3.13'
 
-      - run: python -m pip install pytest==9.1.1
+      - run: python -m pip install -r requirements-test.txt
 
-      - name: Test installer with native Windows file locks
-        run: python -m pytest -q tests/runtime/test_customer_payload_inventory.py
+      - name: Test native installer locks and licence-manager storage
+        run: python -m pytest -q tests/runtime/test_customer_payload_inventory.py tests/licensing/test_storage_bootstrap.py

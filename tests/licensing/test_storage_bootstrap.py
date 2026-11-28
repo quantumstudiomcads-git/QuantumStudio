@@ -302,6 +302,7 @@ class StorageBootstrapTests(unittest.TestCase):
                 self.assertEqual(marker_path.read_bytes(), marker_before)
                 database_path.unlink(); key_path.unlink(); marker_path.unlink()
 
+    @unittest.skipUnless(os.name == "nt", "Uses Windows licence-manager storage resolution")
     def test_offscreen_ui_blocks_unproven_pending_database_without_replacement(self):
         from PySide6.QtWidgets import QApplication, QMessageBox
         from operator_tools.licence_manager import app as manager_app
@@ -531,6 +532,7 @@ class StorageBootstrapTests(unittest.TestCase):
         with self.assertRaises(storage.UnsafeStorageError): bootstrap_storage(self.root)
         self.assertFalse((self.root / "data-key.dpapi").exists())
 
+    @unittest.skipUnless(os.name == "nt", "Uses Windows licence-manager storage resolution")
     def test_offscreen_application_blocks_missing_key_without_replacement(self):
         from PySide6.QtWidgets import QApplication, QMessageBox
         from operator_tools.licence_manager import app as manager_app

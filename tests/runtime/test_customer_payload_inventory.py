@@ -183,11 +183,11 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
             self.assertTrue(any("space Ω; O'Brien.svg" in line for line in source_lines))
             self.assertIn('DestDir: "{app}\\assets"',next(line for line in source_lines if "space Ω" in line))
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_main_compiles_only_allowlisted_snapshot_and_cleans_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); bundle=root/"bundle"; make_bundle(bundle); output=root/"installer"
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer.subprocess,"run",side_effect=self.fake_iscc) as run:
                 result=build_windows_installer.main(["--app-bundle",str(bundle),"--output",str(output)])
             self.assertEqual(result,0); run.assert_called_once()
@@ -222,6 +222,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
             self.assertFalse((output/"QuantumStudio.iss").exists())
             self.assertFalse(list(output.glob(".qs-installer-stage-*")))
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_original_mutation_after_snapshot_does_not_change_compilation_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); bundle=root/"bundle"; make_bundle(bundle); output=root/"installer"
@@ -238,8 +239,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 out=Path(next(item for item in text.splitlines() if item.startswith("OutputDir=")).split("=",1)[1])
                 (out/"QuantumStudio-0.2.0-Setup.exe").write_bytes(b"synthetic installer")
                 return __import__("subprocess").CompletedProcess(command,0,"","")
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer,"_copy_payload_snapshot",side_effect=copy_then_mutate), \
                  patch.object(build_windows_installer.subprocess,"run",side_effect=fake):
                 result=build_windows_installer.main(["--app-bundle",str(bundle),"--output",str(output)])
@@ -260,6 +260,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
             self.assertEqual(result,2); run.assert_not_called()
             self.assertFalse(list(output.glob(".qs-installer-stage-*")))
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_snapshot_addition_after_audit_cannot_enter_explicit_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); bundle=root/"bundle"; make_bundle(bundle); output=root/"installer"
@@ -274,8 +275,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 compiled=Path(next(line for line in text.splitlines() if line.startswith("OutputDir=")).split("=",1)[1])
                 (compiled/"QuantumStudio-0.2.0-Setup.exe").write_bytes(b"synthetic installer")
                 return __import__("subprocess").CompletedProcess(command,0,"","")
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer.subprocess,"run",side_effect=fake):
                 result=build_windows_installer.main(["--app-bundle",str(bundle),"--output",str(output)])
             self.assertEqual(result,0)
@@ -311,8 +311,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 count+=1
                 if count==3: raise OSError("controlled lock failure")
                 return real_add(instance,path,directory=directory)
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer._WindowsReadLocks,"__init__",init), \
                  patch.object(build_windows_installer._WindowsReadLocks,"add",add), \
                  patch.object(build_windows_installer.subprocess,"run") as run:
@@ -337,19 +336,18 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 compiled=Path(next(line for line in text.splitlines() if line.startswith("OutputDir=")).split("=",1)[1])
                 (compiled/"QuantumStudio-0.2.0-Setup.exe").write_bytes(b"synthetic installer")
                 return __import__("subprocess").CompletedProcess(command,0,"","")
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer.subprocess,"run",side_effect=fake):
                 result=build_windows_installer.main(["--app-bundle",str(bundle),"--output",str(output)])
             self.assertEqual(result,0)
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_failed_iscc_cleans_stage_without_publishing_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); bundle=root/"bundle"; make_bundle(bundle); output=root/"installer"
             def fail(command,**kwargs):
                 return __import__("subprocess").CompletedProcess(command,1,"","controlled failure")
-            with patch.object(build_windows_installer.sys,"platform","win32"), \
-                 patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil,"which",return_value="ISCC.exe"), \
                  patch.object(build_windows_installer.subprocess,"run",side_effect=fail):
                 result=build_windows_installer.main(["--app-bundle",str(bundle),"--output",str(output)])
             self.assertEqual(result,2)
@@ -387,6 +385,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
             self.assertFalse((output / "QuantumStudio.iss").exists())
             self.assertFalse(list(output.glob("*.exe")) if output.exists() else False)
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_change_before_publication_removes_temp_script_and_preserves_existing_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); bundle = root / "bundle"; make_bundle(bundle); output = root / "installer"
@@ -397,14 +396,14 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 calls += 1
                 if calls == 3: raise ValueError("PAYLOAD_INTEGRITY_MISMATCH")
                 return original(*args, **kwargs)
-            with patch.object(build_windows_installer.sys, "platform", "win32"), \
-                 patch.object(build_windows_installer.shutil, "which", return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil, "which", return_value="ISCC.exe"), \
                  patch.object(build_windows_installer, "_validate_installer_bundle", side_effect=validate), \
                  patch.object(build_windows_installer.subprocess, "run") as run:
                 result = build_windows_installer.main(["--app-bundle", str(bundle), "--output", str(output)])
             self.assertEqual(result, 2); self.assertFalse((output / "QuantumStudio.iss").exists())
             self.assertEqual(list(output.iterdir()), []); run.assert_not_called()
 
+    @unittest.skipUnless(sys.platform == "win32", "Installer compilation holds native Windows read locks")
     def test_change_after_iss_publication_removes_script_before_iscc(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); bundle = root / "bundle"; make_bundle(bundle); output = root / "installer"
@@ -415,8 +414,7 @@ class CustomerPayloadInventoryTests(unittest.TestCase):
                 calls += 1
                 if calls == 3: raise ValueError("PAYLOAD_INTEGRITY_MISMATCH")
                 return original(*args, **kwargs)
-            with patch.object(build_windows_installer.sys, "platform", "win32"), \
-                 patch.object(build_windows_installer.shutil, "which", return_value="ISCC.exe"), \
+            with patch.object(build_windows_installer.shutil, "which", return_value="ISCC.exe"), \
                  patch.object(build_windows_installer, "_validate_installer_bundle", side_effect=validate), \
                  patch.object(build_windows_installer.subprocess, "run") as run:
                 result = build_windows_installer.main(["--app-bundle", str(bundle), "--output", str(output)])

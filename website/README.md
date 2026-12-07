@@ -34,6 +34,26 @@ npm run build
 npm run serve
 ```
 
+
+### Public calculation catalogue
+
+Docusaurus imports the checked-in UTF-8 snapshot at
+[calculation-catalogue.json](src/components/calculation-catalogue.json).
+The desktop Calculate catalogue supplies public IDs, names, groups, visibility,
+and readiness. The live backend registry supplies internal categories where
+a definition exists. The existing reconciliation layer supplies
+`backend_supported`, which describes Calculate support before entitlement or
+runtime requirements. Public groups follow the desktop catalogue, including
+when a backend category differs.
+
+After changing either source, regenerate and check the snapshot from the
+repository root:
+
+```sh
+python -m website.scripts.generate_calculation_catalogue
+python -m pytest tests/test_website_calculation_catalogue.py
+```
+
 ## GitHub Pages
 
 The checked-in configuration assumes the repository is:
